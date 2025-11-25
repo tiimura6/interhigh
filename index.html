@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>登山と救急知識</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 16px;
+      line-height: 1.6;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 0.5rem;
+    }
+    h2 {
+      margin-top: 1.0rem;
+      font-size: 1.2rem;
+      border-left: 5px solid #666;
+      padding-left: 8px;
+    }
+    h3 {
+      margin-top: 1.0rem;
+      font-size: 1.05rem;
+    }
+
+    .controls {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      padding: 8px 0 4px;
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 8px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tabs {
+      margin: 8px 0 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button {
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid #888;
+      cursor: pointer;
+      font-size: 0.9rem;
+      background: #fdfdfd;
+    }
+    button:hover {
+      background: #f3f3f3;
+    }
+    .tab-button {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+    }
+    .tab-button.active {
+      background: #333;
+      color: #fff;
+      border-color: #333;
+    }
+
+    .result {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    input[data-answer] {
+      min-width: 4em;
+      padding: 2px 4px;
+      font-size: 0.9rem;
+    }
+    #studentName {
+      padding: 4px 6px;
+      font-size: 0.9rem;
+      min-width: 10em;
+    }
+    .name-label {
+      font-size: 0.9rem;
+      margin-right: 4px;
+    }
+    .correct {
+      background: #d9fdd3;
+    }
+    .incorrect {
+      background: #ffd6d6;
+    }
+    .question-block {
+      margin-bottom: 1.0rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px dashed #ccc;
+    }
+    .note {
+      font-size: 0.85rem;
+      color: #555;
+    }
+    .quiz-section {
+      display: none;
+    }
+    .model-answer {
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: #004488;
+    }
+
+    /* 採点結果モーダル */
+    #modalOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    #modalBox {
+      background: #fff;
+      padding: 16px 20px;
+      border-radius: 8px;
+      min-width: 260px;
+      max-width: 90%;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    #modalScore {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+    #modalId {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    #modalOkBtn {
+      padding: 6px 16px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      background: #777;
+      color: #fff;
+    }
+    #modalOkBtn:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <h1>登山と救急知識 練習問題 Webアプリ（１～７）</h1>
+  <p class="note">
+    ・(　　　) の空欄に適切な語句を入力してください。<br><br>
+    ・正解は緑、不正解は赤で表示されます。<br>
+    ・氏名はアルファベットで入力してください（例：Iimura）。<br>
+    ・採点後、各設問の下に模範解答が表示されます。
+  </p>
+
+  <!-- タブボタン -->
+  <div class="tabs">
+    <button class="tab-button active" onclick="showSection(1)">練習問題１</button>
+    <button class="tab-button" onclick="showSection(2)">練習問題２</button>
+    <button class="tab-button" onclick="showSection(3)">練習問題３</button>
+    <button class="tab-button" onclick="showSection(4)">練習問題４</button>
+    <button class="tab-button" onclick="showSection(5)">練習問題５</button>
+    <button class="tab-button" onclick="showSection(6)">練習問題６</button>
+    <button class="tab-button" onclick="showSection(7)">練習問題７</button>
+  </div>
+
+  <!-- 共通操作ボタン -->
+  <div class="controls">
+    <span class="name-label">回答者氏名（Surname / Alphabet）:</span>
+    <input id="studentName" type="text" placeholder="例: Iimura" />
+    <button onclick="checkAnswers()">採点する</button>
+    <button onclick="resetAll()">入力をリセット</button>
+    <span class="result" id="resultArea"></span>
+  </div>
+
+  <!-- =========================
+       練習問題１
+       ========================= -->
+  <div class="quiz-section" id="section1" style="display:block;">
+    <h2>登山と救急知識 練習問題 １</h2>
+
+    <div class="question-block">
+      <h3>１．《ファーストエイド》の目的</h3>
+      <p>
+        山におけるファーストエイドの目的は，「（
+        <input data-answer="生命">
+        ）の緊急度が高いものを見極め，より（
+        <input data-answer="悪化">
+        ）させずに病院へ搬送を行う」ことと，「軽微な傷害に対し適切な（
+        <input data-answer="現場対応">
+        ）で（
+        <input data-answer="山行">
+        ）の継続ができるようにする」ことである。山でできることには，３つのステップがあり，傷病が発生後に介入すれば（
+        <input data-answer="応急処置">
+        ）となり，緊急性が高ければ（
+        <input data-answer="救助要請">
+        ）が必要となる。早めに介入すれば（
+        <input data-answer="予防">
+        ）が可能となる。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>２．傷病者への初期対応「３ＳＡＢＣＤＥ」</h3>
+      <p>
+        Ｓ（Scene）・・・（ <input data-answer="状況"> ）<br>
+        Ｓ（Safety）・・・（ <input data-answer="安全"> ）<br>
+        Ｓ（Spine）・・・（ <input data-answer="脊椎"> ）<br><br>
+        Ａ（Airway）・・・（ <input data-answer="気道確保"> ）<br>
+        Ｂ（Breathing）・・・（ <input data-answer="呼吸"> ）<br><br>
+        Ｃ（Circulation）・・・（ <input data-answer="循環"> ）<br>
+        Ｄ（Disability）・・・（ <input data-answer="身体障害，意識"> ）<br>
+        Ｅ（Exposure または Environment）・・・（ <input data-answer="暴露"> または <input data-answer="環境"> ）
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>３．応急処置の原則「RICE」</h3>
+      <p>
+        R（Rest）・・・（ <input data-answer="安静"> ）<br>
+        I（Ice）・・・（ <input data-answer="冷却"> ）<br>
+        C（Compression）・・・（ <input data-answer="圧迫"> ）<br>
+        E（Elevation）・・・（ <input data-answer="挙上"> ）
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>４．RICE 各項目の詳細</h3>
+      <p>
+        （１）R＝REST 安静<br>
+        目的：損傷の増悪や腫れを防ぐために，動かさないようにする。<br>
+        方法：足首は（ <input data-answer="90°"> ）にして（ <input data-answer="固定"> ）する。<br>
+        ① 損傷した足首をテープで固定するには，しっかりテーピングを行う必要があるため，（
+        <input data-answer="伸縮">
+        ）しないテープを用い，複数の巻き方の組み合わせが効果的である。<br>
+        ② ハイカットの靴を脱げない場合は，（ <input data-answer="副木"> ）をあて，（
+        <input data-answer="ふくらはぎ">
+        ）まで固定する。
+      </p>
+      <p>
+        （２）I＝ICE 冷却<br>
+        目的：腫れと痛みを抑える。<br>
+        方法：雪や氷をビニール袋に入れ，患部に（ <input data-answer="タオル"> ）などを当てた上から冷却する。
+        過度の冷却は，患部の血液循環を悪化させたり凍傷を起こすことがあるため，１回につき（
+        <input data-answer="20">
+        ）分以内の冷却に留め，（ <input data-answer="痛み"> ）が出て来たら再度冷却する。
+      </p>
+      <p>
+        （３）C＝COMPRESSION 圧迫<br>
+        目的：損傷部の内出血や腫れをやわらげる。<br>
+        方法：軽く圧迫気味にテープや包帯で（ <input data-answer="損傷部"> ）を巻く。巻いた後は，巻いた部分より（
+        <input data-answer="末梢（足の指）">
+        ）の循環が悪くなっていないか（痛みがないか）を，（ <input data-answer="10"> ）分毎に確認する。
+      </p>
+      <p>
+        （４）E＝ELEVATION 挙上<br>
+        目的：損傷部の循環を補助し，腫れをやわらげる。<br>
+        方法：損傷部を，（ <input data-answer="心臓"> ）より高い位置に（30cm程度）あげる。
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================
+       練習問題２
+       ========================= -->
+  <div class="quiz-section" id="section2">
+    <h2>登山と救急知識 練習問題 ２</h2>
+
+    <div class="question-block">
+      <h3>１．直接圧迫による止血</h3>
+      <p>
+        止血は時間がかかるため，手を離して少しでも血が出るなら，止血を続ける。止血効果を確認するために何度も（
+        <input data-answer="圧迫">
+        ）を解除しない。また，直接血液に触れないように，（
+        <input data-answer="手袋（ビニール袋）">
+        ）などを使う。深くえぐれた傷には，傷の中に（
+        <input data-answer="滅菌ガーゼ">
+        ）を詰めて上から圧迫する。（ <input data-answer="切り傷"> ）については，面と面を合わせるように圧迫する。
+        傷口は再出血し易いので，（ <input data-answer="滅菌ガーゼ"> ）などを固く丸めたものを止血部にあて，
+        その上から（ <input data-answer="伸びる包帯"> ）で圧迫固定し，出血部を保護する。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>２．一般創傷処置</h3>
+      <p>
+        切り傷や擦り傷は表面の傷が多く，出血量は少なめである。しかし，刺し傷は，刺し口それ自体は小さいが，
+        傷が深く（ <input data-answer="感染"> ）を起こし易いので，早めの病院受診が必要である。
+        挫滅創は傷が深く，皮下組織や筋肉が壊されるため，出血が多いので，まず（
+        <input data-answer="止血">
+        ）を優先する。<br>
+        また，洗浄の方法だが，傷を完全に（ <input data-answer="滅菌"> ）できることは無く，「細菌を薄める・減らす」と考えた方が良い。
+        洗浄に使用する水は，（ <input data-answer="飲める"> ）程度に清潔であればよい。
+        土や植物のような有機物は（ <input data-answer="感染"> ）を起こし易いので，（
+        <input data-answer="綿棒">
+        ）などでできるだけ除く。少ない水を使う場合は，（
+        <input data-answer="ペットボトル">
+        ）の蓋に穴を空けるなどして，高圧をかけるとよい。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>３．骨と関節に起こる外傷の種類</h3>
+      <p>
+        （ <input data-answer="捻挫"> ）
+        （ <input data-answer="脱臼"> ）
+        （ <input data-answer="骨折"> ）
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>４．骨盤骨折</h3>
+      <p>
+        骨盤がリング状のため，（ <input data-answer="2"> ）箇所で折れることが多く，出血量が多く致命的になり得る。
+        身体の内部の止血は非常に困難だが，骨折は，骨と骨の（ <input data-answer="骨折面"> ）を動かさないようにすることで，
+        出血量を減らすことができる。骨盤骨折は出血量が多いので，疑ったら，（
+        <input data-answer="出血性ショック">
+        ）を防ぐために固定を行う。そこで，骨盤の（ <input data-answer="大腿"> ）の付け根，（
+        <input data-answer="膝上">
+        ）の２箇所を固定する。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>５．大腿骨折</h3>
+      <p>
+        大腿骨折の場合，骨折部の上下の（ <input data-answer="2関節"> ）の固定が理想的である。
+        位置のずれた骨や四肢を（ <input data-answer="元の位置"> ）に戻そうとしたり，引っ張ることはしない。
+        他の骨折が隠れていたり，神経や血管損傷を来す可能性がある。長い（
+        <input data-answer="副木">
+        ）が無ければ，反対の足を活用する。大腿骨が骨折すると，足が（
+        <input data-answer="外側">
+        ）を向くことがある。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>６．足の捻挫</h3>
+      <p>
+        登山で最も多いのは，足首の捻挫である。膝下には２本の骨（脛骨，腓骨）があるが，外くるぶし側にある（
+        <input data-answer="腓骨">
+        ）の方が長いため，外くるぶしを伸ばして（ <input data-answer="靭帯"> ）が切れたり伸びたりする捻挫が起こり易い。
+        この際の処置は，（ <input data-answer="RICE"> ）だが，あくまで現場から病院までの対応で，受傷後（
+        <input data-answer="2">
+        ）日以内に行う処置である。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>７．打撲の処置</h3>
+      <p>
+        打撲では，損傷を（ <input data-answer="修復"> ）しようと血流が集まり赤く腫れたり，（
+        <input data-answer="内出血">
+        ）により青紫色になったりする。（ <input data-answer="骨折"> ）と見分けるのは難しい場合があり，
+        分からなければ（ <input data-answer="骨折"> ）として対応する。対処法は，打撲した部位により対処が異なる。
+        頭，胸，腹の打撲は，（ <input data-answer="3SABCDE"> ）に準じ，緊急に対応する。四肢の打撲は，
+        捻挫のときと同様に（ <input data-answer="RICE"> ）を実施する。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>８．ショック</h3>
+      <p>
+        ショックとは，病気や怪我の結果，脳や心臓など命をつかさどる（ <input data-answer="臓器"> ）に，
+        （ <input data-answer="酸素"> ）を十分に送れなくなる状態のことである。ショックの初期には，血圧は下がらないので，
+        冷汗を早期に見つけることが大切である。（ <input data-answer="手のひら"> ）の冷や汗は，（
+        <input data-answer="酸素">
+        ）を全身に送れなくなる前兆で，死に至る恐れが有る。
+      </p>
+      <p>
+        《ショックの例》<br>
+        （１）外傷による出血→出血多量で酸素を運べない→（ <input data-answer="外傷性（出血性）"> ）ショック<br>
+        （２）心筋梗塞→心臓が血液を送れない→（ <input data-answer="心原性"> ）ショック<br>
+        （３）ハチ刺され→強力なアレルギー反応で気道閉塞と血圧低下→（
+        <input data-answer="アナフィラキシー">
+        ）ショック
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================
+       練習問題３
+       ========================= -->
+  <div class="quiz-section" id="section3">
+    <h2>登山と救急知識 練習問題 ３</h2>
+
+    <div class="question-block">
+      <h3>１．骨折の処置の方法（４つ）</h3>
+      <p>
+        （ <input data-answer="固定"> ）
+        （ <input data-answer="止血・感染予防"> ）
+        （ <input data-answer="低体温症予防"> ）
+        （ <input data-answer="ABC観察"> ）
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>２．骨折の処置に関する注意点</h3>
+      <p>
+        （１）固定する際は，形を整えた（ <input data-answer="副木"> ）を骨折部に当てがうようにし，
+        骨折部を移動させようとはしない。<br>
+        （２）骨折など怪我をすると，受傷後（ <input data-answer="30"> ）分ほどしてから腫れ始める。
+        固定後は，固定した部分より末梢部（指先など）について（ <input data-answer="痛み"> ），（
+        <input data-answer="感覚">
+        ），（ <input data-answer="動き"> ）の３つを確認し，その後も（
+        <input data-answer="10">
+        ）分おきに確認する。１つでも固定前より悪化していれば，すぐに（
+        <input data-answer="ゆるめる">
+        ）。改善しない場合は，迅速な病院搬送が必要である。<br>
+        （３）（ <input data-answer="三角巾（包帯）"> ）が無い場合，下肢の骨折では（
+        <input data-answer="仰向け">
+        ）に寝かせる姿勢が一番良い。また，上肢の骨折では（ <input data-answer="ザック"> ）を背負わせないようにする。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>３．脱臼の処置</h3>
+      <p>
+        脱臼は自分で（ <input data-answer="戻そう"> ）としない。上肢であれば，（
+        <input data-answer="三角巾">
+        ）で重さを支える。下肢であれば，動かないように（ <input data-answer="関節部"> ）を固定する。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>４．靴ずれの処置</h3>
+      <p>
+        （１）（ <input data-answer="水疱"> ）はつぶした方が治りが早いとされている。（
+        <input data-answer="針">
+        ）などで２箇所に穴をあけてつぶす。市販の靴ずれ用の（ <input data-answer="絆創膏"> ）（少し厚みのあるものがよい）を患部にあてる。
+        何も無い場合は，（ <input data-answer="粘着性"> ）のあるテープなどを水疱面に貼らず，（
+        <input data-answer="ビニール袋（サランラップ）">
+        ）を切ってあてて保護する。<br>
+        （２）テープと靴の摩擦を減らす為に，（ <input data-answer="ダクトテープ"> ）も有効である。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>５．鼻血の処置</h3>
+      <p>
+        （１）注意すべき鼻出血<br>
+        鼻出血は，（ <input data-answer="乾燥"> ）した環境や，鼻をぶつけたりすることにより，鼻中隔前方の細い血管が破れて起こることが多い。
+        ただし，（ <input data-answer="頭部"> ）外傷後の鼻血や，鼻血が（ <input data-answer="水"> ）っぽく血液の赤みが薄い場合は，
+        外からは分からない頭蓋内の（ <input data-answer="骨折"> ）を示しており，病院搬送を急ぐ。
+      </p>
+      <p>
+        （２）処置：（ <input data-answer="ピンチング"> ）法<br>
+        ① 傷病者を座らせ，頭を（ <input data-answer="前屈"> ）させ，鼻から（
+        <input data-answer="血液">
+        ）が出るようにする。<br>
+        ② 鼻翼（小鼻）の（ <input data-answer="付け根"> ）（小鼻のやや上，骨の下）を，（
+        <input data-answer="10">
+        ）分間，親指と人差し指でつまむ。これを（ <input data-answer="圧迫止血"> ）という。
+        ティッシュなどを鼻に詰めてからつまんでも良いが，ティッシュを取り外す時に（
+        <input data-answer="再出血">
+        ）することがあるので，止血ができた場合は，数時間以上そのままにする。<br>
+        ③ （ <input data-answer="口"> ）で呼吸をさせ，鼻から下りて（
+        <input data-answer="口">
+        ）にたまる血液は吐き出させる。咳や，鼻をすするなどの動作は，血が止まりにくくなるので，させない。<br>
+        ④ （ <input data-answer="10"> ）分したら，つまんだ指を離す。まだ出血しているようなら，もう10分間つまむ。<br>
+        ⑤ （ <input data-answer="出血量"> ）が多い，あるいは（
+        <input data-answer="30">
+        ）分しても止まらない場合は，病院搬送する。<br>
+        ⑥ 一度止まった後に，（ <input data-answer="再出血"> ）をした場合，①～⑤を繰り返す。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>６．救助要請の110番通報で伝えるべき点（３つ）</h3>
+      <p>
+        （ <input data-answer="「山岳遭難」であることを最初に言い切る。"> ）<br>
+        （ <input data-answer="遭難した「場所」を伝える。"> ）<br>
+        （ <input data-answer="「遭難概要」を伝える。"> ）
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================
+       練習問題４
+       ========================= -->
+  <div class="quiz-section" id="section4">
+    <h2>登山と救急知識 練習問題 ４</h2>
+
+    <div class="question-block">
+      <h3>１．蚊刺されの処置</h3>
+      <p>
+        ① 毛や針が残っていたら，（ <input data-answer="テープ"> ）で抜き取ったり，バンクカードの端や（
+        <input data-answer="爪">
+        ）などでこすりとる。針を（ <input data-answer="ピンセット"> ）などではさむと，毒がさらに押し込まれることがある。<br>
+        ② （ <input data-answer="掻かない"> ）こと。傷ができると感染を起こすことがある。<br>
+        ③ 炎症と痒みを抑えるために，局所を（ <input data-answer="冷やす"> ）。やりすぎると循環が悪くなるので10分したら一度やめる。<br>
+        ④ 外用剤を塗布する。下記のいずれでもよいが，いずれも（ <input data-answer="下山"> ）したら中止し，
+        症状が続いている場合は（ <input data-answer="受診"> ）する。<br>
+        ・痒み止め：（ <input data-answer="抗ヒスタミン剤"> ）<br>
+        ・炎症を抑えて再発を抑える：（ <input data-answer="ステロイド剤"> ）<br>
+        ⑤ ごく稀にではあるが，人によって特定の虫に対するアレルギー反応が過敏で，全身に（
+        <input data-answer="じん麻しん">
+        ）や（ <input data-answer="発熱"> ）を起こすことがある。この場合は，（
+        <input data-answer="病院受診">
+        ）を急ぐ。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>２．ダニ刺されの処置</h3>
+      <p>
+        ① ダニが（ <input data-answer="皮膚"> ）に咬みついていたら，できるだけ早くダニを取り除く。（
+        <input data-answer="ピンセット">
+        ）で，できるだけ（ <input data-answer="皮膚"> ）に近いところでつまみ，しっかり（
+        <input data-answer="真上">
+        ）に引き上げ，ダニの口を皮膚から取り外す。ダニの体部を（ <input data-answer="圧迫"> ）したり，
+        ダニの（ <input data-answer="頭"> ）をひねったりして，ダニの体液を皮膚に押し込まないようにする。<br>
+        ② ダニを取り除いたら，（ <input data-answer="水"> ）で洗い流す。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>３．毒蛇にかまれた場合の症状と注意点</h3>
+      <p>
+        （１）（ <input data-answer="ヤマカガシ"> ）咬症<br>
+        腫れや痛みはほとんどなく数時間後から１日ほど経過した後（ <input data-answer="出血"> ）傾向が現れる。
+        毒の直接作用により（ <input data-answer="出血"> ）傾向や（ <input data-answer="急性腎不全"> ）を起こす。
+        （ <input data-answer="北海道"> ）には生息しない。
+      </p>
+      <p>
+        （２）（ <input data-answer="マムシ"> ）咬症<br>
+        一般に腫れと痛みが見られ，腫れの進行に伴って（ <input data-answer="出血"> ）傾向や（
+        <input data-answer="急性腎不全">
+        ）を起こす。腫れがわずかでも，咬傷後数時間で（ <input data-answer="全身"> ）に出血が現れ重篤に陥るものもある。
+      </p>
+      <p>
+        （３）注意点<br>
+        ・（ <input data-answer="口"> ）で毒を吸い取ってはいけない。<br>
+        ・（ <input data-answer="ポイズンリムーバー"> ）の効果は証明されていない。<br>
+        ・噛まれた部分より（ <input data-answer="心臓"> ）側を縛ることは，その四肢の組織障害や（
+        <input data-answer="壊死">
+        ）を起こすため，諸外国では推奨していない。<br>
+        ・受傷直後では（ <input data-answer="腫れ"> ）もあまり進行していないため重症化するかどうかの判断はできない。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>４．過換気（過呼吸）の症状と処置</h3>
+      <p>
+        過換気症候群は，身体のどこにも問題がないのに不安や緊張などの（
+        <input data-answer="精神的ストレス">
+        ）が原因で，換気が多くなり，体内の（ <input data-answer="二酸化炭素"> ）が正常より下がりすぎた結果，
+        認められる種々の症状をさす。通常，30分～１時間で自然におさまり，（
+        <input data-answer="生命">
+        ）に支障をきたすことはない。現れる症状には，（
+        <input data-answer="呼吸回数">
+        ）の増加，息苦しさ，動悸，手足の突っ張り，口の周りや四肢のしびれ，めまい，などがある。
+        処置としては，気持ちをおちつかせ，（ <input data-answer="腹式呼吸"> ）（胸壁ではなく，お腹＝横隔膜を使う呼吸）をさせ，
+        （ <input data-answer="会話"> ）をすることで正常な呼吸を促すことが有効である。
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================
+       練習問題５
+       ========================= -->
+  <div class="quiz-section" id="section5">
+    <h2>登山と救急知識 練習問題 ５</h2>
+
+    <div class="question-block">
+      <h3>１．救助要請が必要な熱傷（やけど）６つ</h3>
+      <p>
+        （ <input data-answer="外傷がある"> ）
+        （ <input data-answer="気道熱傷"> ）
+        （ <input data-answer="一酸化炭素中毒"> ）<br>
+        （ <input data-answer="落雷"> ）
+        （ <input data-answer="面積が広い"> ）
+        （ <input data-answer="深い"> ）
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>２．熱傷（やけど）の処置</h3>
+      <p>
+        ① （ <input data-answer="氷"> ）は使わず，（ <input data-answer="飲み水"> ）（8-25℃）を用いて冷やす。
+        できるだけ早く開始し，組織の変化を防ぎ，痛みを抑える。（ <input data-answer="5"> ）分程度，最大（
+        <input data-answer="15">
+        ）分以内にとどめないと，血液の循環が悪くなり，また，（
+        <input data-answer="低体温症">
+        ）の原因にもなる。衣類を着たままやけどした場合，衣類に水をかけて温度を下げる。衣類を急いで無理に脱がせると，（
+        <input data-answer="皮膚">
+        ）を傷つけることがある。
+      </p>
+      <p>
+        ② サランラップやジプロックなどの（ <input data-answer="ビニール"> ）で覆い，（
+        <input data-answer="乾燥">
+        ）と（ <input data-answer="感染"> ）を防ぐ。（ <input data-answer="ワセリン"> ）を塗布してから，覆ってもよい。<br>
+        ③ 身体の一部を冷却していると，体温を低下させるので，衣類を着せ（ <input data-answer="保温"> ）する。<br>
+        ④ 受傷部とその周囲はむくみ出すので，（ <input data-answer="衣類"> ）をゆるめて，締め付けるものを取り除き，
+        患部を（ <input data-answer="心臓"> ）より高くする。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>３．熱傷（やけど）の注意点</h3>
+      <p>
+        熱傷は（ <input data-answer="面積"> ）が広いほど重篤である。直後に異常はなくても，全身の炎症がすすみ，
+        （ <input data-answer="ショック"> ）症状を起こす。手のひらは体表面の１％の面積だが，
+        その手のひら（ <input data-answer="10"> ）個分の広さ，腕（ <input data-answer="1"> ）本分，下腿または大腿（
+        <input data-answer="1">
+        ）本分以上の熱傷の場合，急いで病院で受診しなければならない。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>４．低体温症の予防と治療処置（４つ）</h3>
+      <p>
+        （ <input data-answer="炭水化物を摂取する。"> ）<br>
+        （ <input data-answer="濡れた衣服を脱ぎ，雨具を着て，山小屋やテントに避難する。"> ）<br>
+        （ <input data-answer="衣類を着て，頭や首も覆うようにする。"> ）<br>
+        （ <input data-answer="折畳式水筒などで「湯たんぽ」を作って胸にあてる。"> ）
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>５．低体温症とは</h3>
+      <p>
+        身体の脳や内臓（深部体温）が（ <input data-answer="35"> ）℃以下になった状態をいう。
+        健康な若者でも，寒い環境で熱が奪われ，体内の熱産生が追いつかないと，低体温症に陥る。
+        ただし，体温はあくまでも参考とし，症状を優先する。例えば，筋肉の（
+        <input data-answer="震え">
+        ）は，通常最初に現れる症状であり「低体温症」か「なりかけ」である。これにより，（
+        <input data-answer="熱">
+        ）を産むが，（ <input data-answer="カロリー"> ）と（ <input data-answer="酸素"> ）を消費する。
+        （ <input data-answer="震え"> ）が弱くなったり無くなると中度の症状で，一気に悪化する。また，（
+        <input data-answer="意識">
+        ）が普段通りか否かを確認する。正常と言えない場合は異常とし，中度以上である。（
+        <input data-answer="脈">
+        ）と（ <input data-answer="呼吸"> ）は，60秒かけて測る。（
+        <input data-answer="脈">
+        ）を触ることができなくとも死亡とはいえないので注意する。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>６．行動中の水分補給の目安</h3>
+      <p>
+        「行動中」の脱水（ml）＝（ <input data-answer="体重（kg）×行動時間（h）×5"> ）
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>７．高山病と呼ばれる急な症状 ３つ</h3>
+      <p>
+        （ <input data-answer="急性高山病"> ）
+        （ <input data-answer="高地脳浮腫"> ）
+        （ <input data-answer="高地肺水腫"> ）
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================
+       練習問題６
+       ========================= -->
+  <div class="quiz-section" id="section6">
+    <h2>登山と救急知識 練習問題 ６</h2>
+
+    <div class="question-block">
+      <h3>１．熱中症の種類と重症度</h3>
+      <p>
+        【軽症】（ <input data-answer="熱痙攣"> ）：足がつる。※（ <input data-answer="ふくらはぎ"> ）に起こり易い。原因：（
+        <input data-answer="塩分">
+        ）不足。治療：（ <input data-answer="塩分"> ）補給。自力移動可能。<br><br>
+        【中等症】（ <input data-answer="熱失神"> ）： （ <input data-answer="たちくらみ"> ）や（
+        <input data-answer="めまい">
+        ）が起きる → 疲労感・吐き気・頭痛（意識は正常）。原因：脳への（
+        <input data-answer="血液">
+        ）が不足する。治療：日陰に入る。衣服を脱ぐ・ゆるめる。足を20°程度上げて横たわらせる。
+        塩分を含む水分（経口補水液）を（ <input data-answer="2"> ）Lとる。水などで（
+        <input data-answer="クーリング">
+        ）をする。<br>
+        ・（ <input data-answer="30"> ）分以内に改善傾向なし／２時間以内に完全回復しない／日没が近い → いずれか一つでも当てはまれば救助要請。<br><br>
+        【中等症】（ <input data-answer="熱疲労"> ）：汗を多量にかき，（ <input data-answer="脱水"> ）になる。<br><br>
+        【重症】（ <input data-answer="熱射病"> ）： （ <input data-answer="意識"> ）が正常でない。歩行や動作がきちんとできない。
+        体温が（ <input data-answer="39"> ）℃前後以上（いずれか一つでも）。体温を調節できなくなり，脳に影響を及ぼす。
+        治療：日陰に入る。衣服を脱ぐ・ゆるめる。ABC確認。足を上げて横になる。水などで（
+        <input data-answer="クーリング">
+        ）をする（むせるので飲ませない）。至急救助要請。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>２．急性高山病の処置</h3>
+      <p>
+        （１）（ <input data-answer="30"> ）cm先のロウソクの火を（ <input data-answer="3"> ）秒かけてゆっくり吹き消すような呼吸を繰り返す。
+        肺の中の圧を高め，死腔を減らすことで（ <input data-answer="酸素"> ）の取り込みが上がる。<br>
+        （２）急性高山病の多くは，（ <input data-answer="脱水"> ）と区別がつきにくく，併発していることが多い。
+        そのため，水分補給をする。<br>
+        （３）半日しても改善しなければ，症状の無かった標高以下まで（ <input data-answer="下山"> ）する。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>３．高山病の予防対策</h3>
+      <p>
+        （１）（ <input data-answer="2000"> ）m以上への登山の場合は，ゆっくりと時間をかけて登る。一番遅く歩く人のペースに合わせて登る。<br>
+        （２）初日は標高2500メートル以下で（ <input data-answer="睡眠"> ）をとる。<br>
+        （３）2500メートル以上では，睡眠をとる高度を1日に（ <input data-answer="500"> ）m以上上げないようにする。<br>
+        （４）小まめに（ <input data-answer="水分補給"> ）する。
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================
+       練習問題７
+       ========================= -->
+  <div class="quiz-section" id="section7">
+    <h2>登山と救急知識 練習問題 ７</h2>
+
+    <div class="question-block">
+      <h3>１．呼吸の確認</h3>
+      <p>
+        １０秒間以内で，呼吸を普通にしているかが分かればよい。<br>
+        （１）（ <input data-answer="胸"> ）や（ <input data-answer="腹"> ）が上下しているかどうか。<br>
+        （２）傷病者の（ <input data-answer="呼吸"> ）の音を聞く。<br>
+        （３）傷病者の息の強さを感じ取る。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>２．気道確保</h3>
+      <p>
+        （１）気道が閉塞する（窒息）原因は２つ。<br>
+        ア （ <input data-answer="物"> ）が詰まる。（吐物，血液，雪など）<br>
+        イ （ <input data-answer="舌根"> ）が沈下する。（意識が低下・消失した人）<br>
+        ※アは（ <input data-answer="頸椎"> ）へ与える負担が大きい。<br><br>
+        （２）口の中を見る。（ <input data-answer="異物"> ）があれば，視認しながら取り除く。<br>
+        （３）舌根が沈まないようにする。<br>
+        （４）（ <input data-answer="あご先（両下顎）"> ）をつまみ，持ち上げるようにして，（
+        <input data-answer="頭">
+        ）を後ろに反らせる。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>３．回復体位</h3>
+      <p>
+        （１）舌根沈下と，嘔吐時の窒息を予防するために，（ <input data-answer="横向き"> ）にする。<br>
+        （２）傷病者の上側になる腕と脚を曲げる。<br>
+        （３）横に倒すときは，（ <input data-answer="首"> ）の後ろを片手で支える。<br>
+        （４）傷病者の上側の腕を（ <input data-answer="脇"> ）の下に入れる。<br>
+        （５）（ <input data-answer="両足"> ）を揃える。<br>
+        ※不安定であれば，仰向けにならないように，（ <input data-answer="背中"> ）側にザックなどを置く。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>４．人工呼吸（２回）</h3>
+      <p>
+        ※口対口がためらわれる場合などには省略し，心臓マッサージのみを行う。<br>
+        （１）（ <input data-answer="気道確保"> ）の状態で，感染防御具をつまむ。（
+        <input data-answer="息">
+        ）を吹き込み，（ <input data-answer="胸"> ）の上がりを確認する。このあとは，継続して心肺蘇生に入る。<br>
+        （２）（ <input data-answer="口対口"> ）による人工呼吸では，エイズウィルス，B型・C型肝炎の感染報告は無い。
+        感染リスクは極めて低いので，応急処置として感染防御具を使用しないことは容認されている。
+      </p>
+    </div>
+
+    <div class="question-block">
+      <h3>５．心臓マッサージ</h3>
+      <p>
+        （１）胸骨圧迫（心臓マッサージ）の方法：胸骨の下半分を圧迫後，（
+        <input data-answer="胸骨">
+        ）が戻ってから，次の圧迫を行う。１点に重みをかけるように（
+        <input data-answer="肘">
+        ）は伸ばし，（ <input data-answer="肩"> ）で垂直に圧迫する。<br>
+        （２）（ <input data-answer="初回圧迫"> ）を少しでも早く開始する。中断をできるだけ少なくする。<br>
+        （３）圧迫の深さ（成人の場合）：（ <input data-answer="5～6"> ）cm 胸が沈む。<br>
+        （４）胸骨圧迫のリズム：約（ <input data-answer="100～120"> ）回 / 分。<br>
+        （５）胸骨圧迫と人工呼吸の回数の比率：（ <input data-answer="30：2"> ）。<br>
+        （６）交代のタイミング：５サイクル毎（中断は最小限・（
+        <input data-answer="10">
+        ）秒以内）。<br>
+        （７）胸骨圧迫を行なう者は（ <input data-answer="2"> ）分毎に交替する。
+      </p>
+      <p>
+        １サイクルあたりの圧迫回数：（ <input data-answer="30"> ）回
+      </p>
+    </div>
+  </div>
+
+  <!-- 採点結果モーダル -->
+  <div id="modalOverlay">
+    <div id="modalBox">
+      <div id="modalScore"></div>
+      <div id="modalId"></div>
+      <button id="modalOkBtn" onclick="closeResultModal()">OK</button>
+    </div>
+  </div>
+
+  <script>
+    let hasScored = false;   // 一度採点したかどうか
+    let lastCorrect = 0;
+    let lastTotal = 0;
+    let lastCode = '';
+
+    function showSection(n) {
+      const sections = document.querySelectorAll('.quiz-section');
+      sections.forEach((sec, idx) => {
+        sec.style.display = (idx === n - 1) ? 'block' : 'none';
+      });
+      const tabs = document.querySelectorAll('.tab-button');
+      tabs.forEach((btn, idx) => {
+        if (idx === n - 1) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function normalize(str) {
+      if (!str) return '';
+      const zenkaku = '！＂＃＄％＆＇（）＊＋，－．／０１２３４５６７８９：；＜＝＞？＠'
+        + 'ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ［￥］＾＿'
+        + '｀ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ｛｜｝～';
+      const hankaku = '!\"#$%&\'()*+,-./0123456789:;<=>?@'
+        + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_'
+        + '`abcdefghijklmnopqrstuvwxyz{|}~';
+      let s = String(str).trim();
+      s = s.replace(/\s+/g, '');
+      s = s.split('').map(ch => {
+        const idx = zenkaku.indexOf(ch);
+        return idx >= 0 ? hankaku[idx] : ch;
+      }).join('');
+      s = s.replace(/[\u3041-\u3096]/g, function(ch) {
+        return String.fromCharCode(ch.charCodeAt(0) + 0x60);
+      });
+      return s;
+    }
+
+    function normalizeName(nameRaw) {
+      if (!nameRaw) return '';
+      return nameRaw.replace(/[^A-Za-z]/g, '');
+    }
+
+    function computeScore() {
+      const inputs = document.querySelectorAll('input[data-answer]');
+      let correct = 0;
+      let total = inputs.length;
+      inputs.forEach(input => {
+        const expected = normalize(input.dataset.answer || '');
+        const actual = normalize(input.value || '');
+        if (expected && actual && expected === actual) {
+          correct++;
+        }
+      });
+      return { correct, total };
+    }
+
+    function makeCheckCode(score) {
+      const nameInput = document.getElementById('studentName');
+      const rawName = nameInput ? nameInput.value : '';
+      const name = normalizeName(rawName);
+
+      const now = new Date();
+      const yy = String(now.getFullYear()).slice(-2);
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const dateCode = dd + mm + yy; // DDMMYY
+
+      const scoreStr = (typeof score === 'number' && !isNaN(score))
+        ? String(score).padStart(3, '0')
+        : '000';
+
+      const checksumBase = 7;
+      const nameLen = name.length;
+      const checksumVal = checksumBase * nameLen;
+
+      const code = name + scoreStr + dateCode + String(checksumVal);
+      return {
+        name,
+        dateCode,
+        code
+      };
+    }
+
+    function getJudge(pctInt) {
+      if (pctInt <= 50) return '不合格B';
+      if (pctInt <= 70) return '不合格A';
+      if (pctInt <= 90) return '合格B';
+      if (pctInt <= 99) return '合格A';
+      return '合格S'; // 100%
+    }
+
+    function openResultModal(correct, total, code) {
+      lastCorrect = correct;
+      lastTotal = total;
+      lastCode = code;
+
+      const overlay = document.getElementById('modalOverlay');
+      const scoreEl = document.getElementById('modalScore');
+      const idEl = document.getElementById('modalId');
+
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const judge = getJudge(pct);
+      const baseText = `ID=${code} / 判定=${judge}`;
+      const giftMsg = '※7日以内に「登山用語編」合格S取得で粗品プレゼント（２つのIDを提示、在学中1人1個まで）';
+      const fullText = (judge === '合格S')
+        ? `${baseText} / ${giftMsg}`
+        : baseText;
+
+      scoreEl.textContent = `Score=${correct} / ${total}（${pct}%）`;
+      idEl.textContent = fullText;
+
+      overlay.style.display = 'flex';
+      requestAnimationFrame(() => {
+        overlay.style.opacity = '1';
+      });
+    }
+
+    function closeResultModal() {
+      const overlay = document.getElementById('modalOverlay');
+      overlay.style.opacity = '0';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 200);
+
+      const resultArea = document.getElementById('resultArea');
+      if (resultArea) {
+        const pct = lastTotal > 0 ? Math.round((lastCorrect / lastTotal) * 100) : 0;
+        const judge = getJudge(pct);
+        const baseText =
+          `Score=${lastCorrect} / ${lastTotal}（${pct}%） / 判定=${judge} / ID=${lastCode}`;
+        const giftMsg = '※7日以内に「登山用語編」合格S取得で粗品プレゼント（２つのIDを提示、在学中1人1個まで）';
+        const fullText = (judge === '合格S')
+          ? `${baseText} / ${giftMsg}`
+          : baseText;
+
+        resultArea.textContent = fullText;
+        resultArea.style.color = 'red';
+        resultArea.style.visibility = 'visible';
+      }
+    }
+
+    function renderModelAnswers() {
+      const blocks = document.querySelectorAll('.question-block');
+      blocks.forEach(block => {
+        const inputs = block.querySelectorAll('input[data-answer]');
+        if (!inputs.length) return;
+        const answers = Array.from(inputs).map(inp => inp.dataset.answer || '');
+        let line = block.querySelector('.model-answer');
+        if (!line) {
+          line = document.createElement('div');
+          line.className = 'model-answer';
+          block.appendChild(line);
+        }
+        line.textContent = '【模範解答】 ' + answers.join(' ／ ');
+      });
+    }
+
+    function checkAnswers() {
+      // 既に採点済みなら再採点不可
+      if (hasScored) {
+        alert("すでに採点済みです。入力をリセットしてから再度採点してください。");
+        return;
+      }
+
+      const nameInput = document.getElementById('studentName');
+      const rawName = nameInput ? nameInput.value : '';
+      const normalizedName = normalizeName(rawName);
+
+      if (!normalizedName) {
+        alert("氏名を入力してください");
+        return;
+      }
+
+      const inputs = document.querySelectorAll('input[data-answer]');
+      let correct = 0;
+      let total = inputs.length;
+
+      inputs.forEach(input => {
+        const expected = normalize(input.dataset.answer || '');
+        const actual = normalize(input.value || '');
+        if (expected && actual && expected === actual) {
+          input.classList.add('correct');
+          input.classList.remove('incorrect');
+          correct++;
+        } else {
+          input.classList.remove('correct');
+          if (actual !== '') {
+            input.classList.add('incorrect');
+          } else {
+            input.classList.remove('incorrect');
+          }
+        }
+      });
+
+      // 模範解答を表示
+      renderModelAnswers();
+
+      // 採点済みフラグを立てる
+      hasScored = true;
+
+      const checkInfo = makeCheckCode(correct);
+      const codeDisplay = checkInfo.code;
+
+      openResultModal(correct, total, codeDisplay);
+    }
+
+    function resetAll() {
+      const inputs = document.querySelectorAll('input[data-answer]');
+      inputs.forEach(input => {
+        input.value = '';
+        input.classList.remove('correct');
+        input.classList.remove('incorrect');
+      });
+      const models = document.querySelectorAll('.model-answer');
+      models.forEach(m => m.remove());
+
+      const resultArea = document.getElementById('resultArea');
+      if (resultArea) {
+        resultArea.textContent = '';
+        resultArea.style.visibility = 'visible';
+        resultArea.style.color = '';
+      }
+
+      hasScored = false;
+    }
+  </script>
+</body>
+</html>
